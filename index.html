@@ -17,6 +17,7 @@
 <script src="config.js"></script>
 <script src="common.js"></script>
 <style>
+[hidden]{display:none!important}
 :root{--bg:#F0F7F8;--surface:#fff;--ink:#10262F;--muted:#4B6570;--line:#D5E2E6;--pri:#0A6B78;--onpri:#fff;--acc:#FFCF33;--onacc:#10262F;--ok:#0A6B78;--onok:#fff;--warn:#E5483D;--warntext:#B3261E;--head:#0A6B78;--onhead:#fff;--m1:#C9352C;--m2:#4A3FC0;--m3:#F2A12E;--m4:#0B7A6D;--m5:#1B63C4;color-scheme:light}
 [data-brand=lagoon]{--bg:#F3F2FF;--ink:#1B1840;--muted:#55527A;--line:#DCD9F2;--pri:#5146C9;--acc:#2FD3B9;--onacc:#1B1840;--ok:#5146C9;--warn:#E8590C;--warntext:#A63D00;--head:#5146C9}
 [data-brand=raspberry]{--bg:#FFF0F6;--ink:#2B1B24;--muted:#6B5160;--line:#F0D3E0;--pri:#C2255C;--acc:#FFD43B;--onacc:#2B1B24;--ok:#087F5B;--warn:#C2255C;--warntext:#A61E4D;--head:#C2255C}
@@ -361,7 +362,7 @@ function renderSummary(){
   const s=P.get("picu-hh-lastsession",null);if(!s){location.hash="home";return}
   const pct=s.count?Math.round(s.good/s.count*100):0,mins=Math.max(1,Math.round((Date.now()-new Date(s.start).getTime())/60000));
   $("#sum-sub").textContent=shiftLabel(s.shift)+", about "+mins+(mins===1?" minute.":" minutes.");
-  $("#sum-stats").innerHTML='<div><b>'+s.count+'</b><span class="small">opportunities</span></div><div><b>'+s.good+'</b><span class="small">hands cleaned</span></div><div><b>'+pct+'%</b><span class="small">compliance</span></div>';
+  $("#sum-stats").innerHTML='<div><b>'+s.count+'</b><span class="small">'+(s.count===1?"opportunity":"opportunities")+'</span></div><div><b>'+s.good+'</b><span class="small">hands cleaned</span></div><div><b>'+pct+'%</b><span class="small">compliance</span></div>';
   $("#sum-table").innerHTML='<tr><th>Moment</th><th class="n">Cleaned</th></tr>'+V.moments.map((m,i)=>s.byMom[i][1]?'<tr><td>'+(i+1)+'. '+esc(m)+'</td><td class="n">'+s.byMom[i][0]+' of '+s.byMom[i][1]+'</td></tr>':"").join("");
   const q=P.get(K.queue,[]);$("#sum-sync").textContent=cert&&cert.demo?"Demo mode: kept on this phone only.":q.length?q.length+" entries are waiting to send. They'll go as soon as you're online.":"All entries are in the audit sheet.";
 }
