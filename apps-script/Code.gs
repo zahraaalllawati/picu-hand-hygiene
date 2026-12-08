@@ -199,7 +199,13 @@ function restore_(b) {
 // A trained auditor on a new phone: find them by the name they trained with, plus the unit access code.
 function restoreName_(b) {
   if (UNIT_CODE === 'CHANGE-ME') return { ok: false, error: 'unit-not-set' };
-  if (!unitOk_(b.unitCode)) { Utilities.sleep(700); return { ok: false, error: 'unit-code' }; }
+  if (!unitOk_(b.unitCode)) {
+    // People trained with the first version were shown a personal code (HH-XXXX); accept it here too.
+    const f = /^HH-[A-Z0-9]{4}$/i.test(String(b.unitCode || '').trim()) ? activeAuditor_(String(b.unitCode).trim()) : null;
+    if (f) return { ok: true, code: f.code, name: f.name, role: f.role };
+    Utilities.sleep(700);
+    return { ok: false, error: 'unit-code' };
+  }
   const clean = function (s) { return norm_(String(s || '').replace(/\s+/g, ' ')); };
   const name = clean(b.name);
   if (!name) return { ok: false, error: 'name' };

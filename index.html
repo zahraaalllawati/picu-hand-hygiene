@@ -47,6 +47,8 @@ main{max-width:640px;margin:0 auto;padding:16px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .pill{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--bg);border:1px solid var(--line)}
 .demo{background:var(--acc);color:var(--onacc);border-radius:12px;padding:10px 12px;font-weight:700;font-size:15px;margin-bottom:14px}
+.tipbox{background:color-mix(in srgb,var(--acc) 45%,var(--surface));color:var(--ink);border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:15px}
+.tipbox a{font-weight:700;color:inherit}
 .links{display:grid;gap:8px}
 .links a{display:flex;justify-content:space-between;align-items:center;min-height:50px;padding:0 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--ink);font-weight:700}
 .prog{display:grid;gap:10px;margin-top:12px}
@@ -103,6 +105,9 @@ ol.steps{padding-left:22px;display:grid;gap:6px;margin:8px 0 0}
 
   <section class="view" id="v-home" aria-labelledby="h-home">
     <div id="home-new" hidden>
+      <div class="tipbox" id="tip-install" hidden>
+        <b>Do the training inside the app.</b> Add PICU Hands to your home screen first, then open it from the icon and start the training there. iPhone keeps the home-screen app separate from Safari. <a href="#install">How to add it</a>
+      </div>
       <div class="card">
         <h1 id="h-home">Hand hygiene audit</h1>
         <p class="muted" style="margin-top:8px">Before you can record audits, complete the training and pass the mock audit (80%). It takes about 15 minutes. After that, this app opens straight on "Start audit session".</p>
@@ -242,6 +247,8 @@ addEventListener("online",trySend);
 function firstName(n){return String(n||"").split(" ")[0]||"there"}
 function renderHome(){
   $("#home-new").hidden=!!cert;$("#home-cert").hidden=!cert;
+  const standalone=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;
+  $("#tip-install").hidden=standalone;
   if(!cert)return;
   $("#hello").textContent="Hello, "+firstName(cert.name);
   $("#role-pill").textContent=cert.role||"Auditor";

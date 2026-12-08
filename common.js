@@ -47,7 +47,7 @@
     "not-passed": "The result didn't reach the pass mark.",
     "name": "Add your full name first.",
     "rate-limit": "Too many entries in a short time. Wait a few minutes and try again.",
-    "offline": "No connection right now.",
+    "offline": "Couldn't reach the audit sheet. Check your signal and try again in a moment.",
     "timeout": "The sheet took too long to answer. Try again."
   };
   function message(code) { return MSG[code] || "Something went wrong (" + code + "). Try again."; }
