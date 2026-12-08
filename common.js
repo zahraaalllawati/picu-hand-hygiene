@@ -3,7 +3,13 @@
   var C = window.PICU_CONFIG || {};
   document.documentElement.dataset.brand = C.brand || "scrubs";
 
-  var K = { cert: "picu-hh-cert", profile: "picu-hh-profile", queue: "picu-hh-queue", session: "picu-hh-session", sticky: "picu-hh-sticky", history: "picu-hh-history", rejected: "picu-hh-rejected", device: "picu-hh-device" };
+  var K = { cert: "picu-hh-cert", profile: "picu-hh-profile", queue: "picu-hh-queue", session: "picu-hh-session", sticky: "picu-hh-sticky", history: "picu-hh-history", rejected: "picu-hh-rejected", device: "picu-hh-device", unit: "picu-hh-unit" };
+
+  // A shared link can carry the unit access code (?unit=...). Keep it on this phone so the forms fill it in.
+  try {
+    var linkCode = (new URLSearchParams(location.search).get("unit") || "").trim();
+    if (linkCode && linkCode.length <= 40) localStorage.setItem(K.unit, JSON.stringify(linkCode));
+  } catch (e) {}
 
   // Exact values used by the existing Google Form. Do not change: the sheet's formulas match these strings.
   var V = {
@@ -94,5 +100,5 @@
     }
   }
 
-  window.PICU = { C: C, K: K, V: V, get: get, set: set, del: del, uid: uid, device: device, isoLocal: isoLocal, shiftFor: shiftFor, api: api, flush: flush, message: message, registerSW: registerSW };
+  window.PICU = { C: C, K: K, V: V, get: get, set: set, del: del, uid: uid, device: device, isoLocal: isoLocal, shiftFor: shiftFor, api: api, flush: flush, message: message, registerSW: registerSW, linkUnit: function () { return get(K.unit, ""); } };
 })();

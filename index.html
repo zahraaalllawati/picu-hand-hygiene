@@ -374,7 +374,7 @@ function renderSettings(){
 $("#send-now").addEventListener("click",()=>trySend().then(()=>{renderSettings();const q=P.get(K.queue,[]);toast(q.length?"Still offline. Try again later.":"Everything is in the sheet.")}));
 $("#signout").addEventListener("click",()=>{
   const q=P.get(K.queue,[]);if(q.length&&!cert.demo){$("#signout-err").textContent="Send your "+q.length+" waiting entries first (needs signal).";return}
-  [K.cert,K.session,K.sticky,K.history,K.queue,"picu-hh-lastsession","picu-hh-auditor-v1"].forEach(P.del);cert=null;sess=null;toast("Your details are removed from this phone.");location.hash="home";
+  [K.cert,K.session,K.sticky,K.history,K.queue,K.unit,"picu-hh-lastsession","picu-hh-auditor-v1"].forEach(P.del);cert=null;sess=null;toast("Your details are removed from this phone.");location.hash="home";
 });
 
 /* install */
@@ -395,7 +395,7 @@ function route(){
   if(v==="settings")renderSettings();
   updateSync();window.scrollTo(0,0);
 }
-buildForm();addEventListener("hashchange",route);route();trySend();P.registerSW();
+buildForm();if(!$("#runit").value&&P.linkUnit)$("#runit").value=P.linkUnit();addEventListener("hashchange",route);route();trySend();P.registerSW();
 }
 </script>
 </body>

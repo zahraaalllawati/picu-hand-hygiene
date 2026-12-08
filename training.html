@@ -722,6 +722,7 @@ $("#startform").addEventListener("submit",e=>{
   if(!st.unit){err.textContent="Enter the unit access code you were given at orientation.";uc.focus();return}
   err.textContent="Checking the code...";
   P.api("checkUnit",{unitCode:st.unit},12000).then(r=>{
+    if(r&&r.ok)P.set(P.K.unit,st.unit);
     if((r&&r.ok)||(r&&(r.error==="offline"||r.error==="timeout"))){err.textContent="";location.hash="why";return}
     err.textContent=P.message((r&&r.error)||"offline");
   });
@@ -893,6 +894,7 @@ function onRoute(){
 function start(d){
   try{merge(JSON.parse(localStorage.getItem(KEY)||"null"))}catch(e){}
   merge(d);
+  if(!st.unit&&P.linkUnit)st.unit=P.linkUnit();
   nm.value=st.name||"";rl.value=st.role||"Resident";uc.value=st.unit||"";
   playLabel();stage(0);onRoute();
   addEventListener("hashchange",onRoute);
