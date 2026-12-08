@@ -105,12 +105,12 @@ ol.steps{padding-left:22px;display:grid;gap:6px;margin:8px 0 0}
     <div id="home-new" hidden>
       <div class="card">
         <h1 id="h-home">Hand hygiene audit</h1>
-        <p class="muted" style="margin-top:8px">Before you can record audits, complete the training and pass the mock audit (80%). It takes about 15 minutes, and you get a certificate at the end.</p>
+        <p class="muted" style="margin-top:8px">Before you can record audits, complete the training and pass the mock audit (80%). It takes about 15 minutes, and you get your auditor code at the end.</p>
         <a class="btn" href="training.html" style="margin-top:16px">Start the training</a>
       </div>
       <div class="card">
-        <h2>Already certified?</h2>
-        <p class="muted small" style="margin-top:6px">Using a new phone? Enter the auditor code from your certificate.</p>
+        <h2>Already done the training?</h2>
+        <p class="muted small" style="margin-top:6px">Using a new phone? Enter the auditor code you got when you finished the training.</p>
         <form id="restore" class="field" novalidate>
           <label for="code"><b>Auditor code</b></label>
           <input id="code" name="code" placeholder="HH-XXXX" autocomplete="off" inputmode="text" maxlength="7">
@@ -122,7 +122,7 @@ ol.steps{padding-left:22px;display:grid;gap:6px;margin:8px 0 0}
 
     <div id="home-cert" hidden>
       <div class="card">
-        <p class="muted small" id="hello-sub">Certified auditor</p>
+        <p class="muted small" id="hello-sub">Cleared to audit</p>
         <h1 id="hello">Hello</h1>
         <div class="row" style="margin-top:10px"><span class="pill" id="role-pill">Resident</span><span class="pill" id="code-pill">HH-0000</span></div>
         <a class="btn big" href="#audit" id="start-btn" style="margin-top:16px">Start audit session</a>
@@ -228,7 +228,7 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",
 
 function updateSync(){
   const q=P.get(K.queue,[]),b=$("#sync");
-  if(!cert){b.textContent="Not certified";b.classList.remove("wait");return}
+  if(!cert){b.textContent="Training needed";b.classList.remove("wait");return}
   if(cert.demo){b.textContent="Demo";b.classList.add("wait");return}
   if(q.length){b.textContent=q.length+" waiting";b.classList.add("wait")}else{b.textContent="All sent";b.classList.remove("wait")}
 }
@@ -359,7 +359,7 @@ function renderSummary(){
 
 /* settings */
 function renderSettings(){
-  $("#me").innerHTML=cert?'<tr><th>Name</th><td>'+esc(cert.name)+'</td></tr><tr><th>Role</th><td>'+esc(cert.role||"")+'</td></tr><tr><th>Auditor code</th><td>'+esc(cert.code)+'</td></tr><tr><th>Certified</th><td>'+esc(new Date(cert.certifiedAt).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}))+'</td></tr>':'<tr><td>Not certified on this phone.</td></tr>';
+  $("#me").innerHTML=cert?'<tr><th>Name</th><td>'+esc(cert.name)+'</td></tr><tr><th>Role</th><td>'+esc(cert.role||"")+'</td></tr><tr><th>Auditor code</th><td>'+esc(cert.code)+'</td></tr><tr><th>Training completed</th><td>'+esc(new Date(cert.certifiedAt).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}))+'</td></tr>':'<tr><td>Training not completed on this phone.</td></tr>';
   const q=P.get(K.queue,[]);$("#q-info").textContent=q.length?q.length+" entries are waiting to send.":"Nothing waiting. Everything has been sent.";
 }
 $("#send-now").addEventListener("click",()=>trySend().then(()=>{renderSettings();const q=P.get(K.queue,[]);toast(q.length?"Still offline. Try again later.":"Everything is in the sheet.")}));

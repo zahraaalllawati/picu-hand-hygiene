@@ -1,5 +1,5 @@
 // PICU Hands offline support. Bump VERSION whenever the app files change.
-const VERSION = "picu-hands-v1";
+const VERSION = "picu-hands-v2";
 const ASSETS = ["./", "./index.html", "./training.html", "./common.js", "./config.js", "./manifest.webmanifest",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png", "./icons/favicon.svg"];
 

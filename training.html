@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <script src="config.js"></script>
 <script src="common.js"></script>
-<meta name="description" content="An interactive training module that teaches residents to audit hand hygiene in a paediatric intensive care unit using the WHO 5 Moments. It walks through an animated bedspace map, six recording rules, how to run a 20-minute observation session and worked examples on the audit form, then a ten-case mock audit that awards a certificate at 80%. Bright, mobile-first course in teal, violet, coral and yellow. Also called auditor training, hand hygiene e-learning or observer certification.">
+<meta name="description" content="An interactive training module that teaches residents to audit hand hygiene in a paediatric intensive care unit using the WHO 5 Moments. It walks through an animated bedspace map, six recording rules, how to run a 20-minute observation session and worked examples on the audit form, then a ten-case mock audit with an 80% pass mark. Bright, mobile-first course in teal, violet, coral and yellow. Also called auditor training, hand hygiene e-learning or audit training.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@500;700&display=swap">
@@ -127,7 +127,7 @@ body:not(:has(.view:target)) #start{display:block}
 <section class="view" id="start" aria-labelledby="h-start">
   <div class="wrap">
     <h1 id="h-start">Become a PICU hand hygiene auditor</h1>
-    <p class="lead">About 15 minutes on your phone. Learn the 5 Moments the way our form records them, practise on 10 cases from a normal PICU day, and get certified to record audits in the app.</p>
+    <p class="lead">About 15 minutes on your phone. Learn the 5 Moments the way our form records them, practise on 10 cases from a normal PICU day, and unlock audit recording in the app.</p>
     <div class="hero">
       <div class="map" id="map">
         <svg viewBox="0 0 720 440" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
@@ -544,14 +544,15 @@ body:not(:has(.view:target)) #start{display:block}
 .snote{color:var(--good);font-weight:700;margin-bottom:10px}
 .dnote{font-weight:700;margin-bottom:10px;background:var(--hl);border:1.5px solid var(--hlb);border-radius:12px;padding:8px 12px}
 .keep{margin-top:12px;color:var(--soft);font-size:15px}
+.disc{margin-top:6px;color:var(--soft);font-size:14px}
 .namefix input{min-height:48px;border:2px solid var(--line);border-radius:12px;padding:10px 14px;font-size:17px;background:var(--bg);color:var(--ink)}
 @media(max-width:560px){.ch{grid-template-columns:minmax(0,1fr)}.cert dl{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){.bc,.bk{stroke-dashoffset:0}.conf{display:none}}
 </style>
 <section class="view" id="certificate" aria-labelledby="h-cert">
   <div class="wrap">
-    <h2 id="h-cert">Your certificate</h2>
-    <div id="certbox"><div class="locked"><p>Pass the mock audit to unlock your certificate.</p><a class="btn" href="#mock">Go to the mock audit</a></div></div>
+    <h2 id="h-cert">Training complete</h2>
+    <div id="certbox"><div class="locked"><p>Pass the mock audit to finish the training.</p><a class="btn" href="#mock">Go to the mock audit</a></div></div>
   </div>
 </section>
 
@@ -825,31 +826,31 @@ function renderResult(){
   const miss=[];CASES.forEach((c,ci)=>{if(caseScore(ci)<c.q.length)c.rv.forEach(r=>{if(!miss.some(m=>m[0]===r[0]))miss.push(r)})});
   const box=$("#case");
   box.innerHTML='<div class="res" style="--c:'+(pass?"var(--good)":"var(--coral)")+'"><span class="big">'+pct+'%</span><h3>'+(pass?"Passed: ":"Not yet: ")+S+" of "+TOTAL+" answers right</h3>"+
-    (pass?"<p>Well done. Your certificate is ready.</p>":"<p>You need 80%, which is 20 of 24. Look again at:</p><ul>"+miss.map(m=>'<li><a href="#'+m[1]+'">'+esc(m[0])+"</a></li>").join("")+"</ul>")+
-    '<div class="acts">'+(pass?'<a class="btn" href="#certificate">Get your certificate</a>':"")+'<button class="btn'+(pass?" ghost":"")+'" type="button" id="retake">Retake the mock audit</button></div></div>';
+    (pass?"<p>Well done. You're ready to audit.</p>":"<p>You need 80%, which is 20 of 24. Look again at:</p><ul>"+miss.map(m=>'<li><a href="#'+m[1]+'">'+esc(m[0])+"</a></li>").join("")+"</ul>")+
+    '<div class="acts">'+(pass?'<a class="btn" href="#certificate">Finish and get your auditor code</a>':"")+'<button class="btn'+(pass?" ghost":"")+'" type="button" id="retake">Retake the mock audit</button></div></div>';
   $("#retake").addEventListener("click",()=>{st.i=0;st.ans={};st.chk={};st.counted=false;save();renderCase()});
 }
 
 /* certificate */
 function certRecord(){return P.get(P.K.cert,null)}
 function fixForm(box,msg){
-  box.innerHTML='<div class="locked"><p><strong>Your result is safe on this phone, but you are not registered yet.</strong></p><p>'+esc(msg)+'</p>'+
+  box.innerHTML='<div class="locked"><p><strong>Your result is safe on this phone, but you are not on the auditor list yet.</strong></p><p>'+esc(msg)+'</p>'+
     (st.name?'':'<div class="namefix"><label for="nm3"><strong>Your full name</strong></label><input id="nm3" type="text" autocomplete="name"></div>')+
     (P.C.apiUrl?'<div class="namefix"><label for="uc2"><strong>Unit access code</strong></label><input id="uc2" type="text" autocomplete="off" value="'+esc(st.unit||"")+'"></div>':'')+
-    '<button class="btn" type="button" id="retrycert">Register my certificate</button></div>';
+    '<button class="btn" type="button" id="retrycert">Add me to the auditor list</button></div>';
   const u2=$("#uc2");if(u2)u2.addEventListener("input",()=>{st.unit=u2.value.trim();save()});
   const n3=$("#nm3");if(n3)n3.addEventListener("input",()=>{st.name=n3.value.trim();save()});
   $("#retrycert").addEventListener("click",()=>submitCert(box));
 }
 function submitCert(box){
   const p=st.passed;
-  if(!st.name){fixForm(box,"Add your full name so the certificate is yours.");return}
+  if(!st.name){fixForm(box,"Add your full name so the record is yours.");return}
   if(P.C.apiUrl&&!st.unit){fixForm(box,"Add the unit access code you were given at orientation.");return}
   if(!P.C.apiUrl){
     P.set(P.K.cert,{code:"DEMO-"+P.uid().slice(0,4).toUpperCase(),name:st.name,role:st.role,certifiedAt:new Date().toISOString(),score:p.score,total:p.total,demo:true});
     renderCert();return;
   }
-  box.innerHTML='<div class="locked"><p><strong>Registering your certificate...</strong></p><p>This adds you to the list of certified auditors so the app lets you record.</p></div>';
+  box.innerHTML='<div class="locked"><p><strong>Adding you to the auditor list...</strong></p><p>Once you are on the list, the app lets you record audits.</p></div>';
   P.api("certify",{name:st.name,role:st.role,unitCode:st.unit,score:p.score,total:p.total,attempt:p.attempt,device:P.device()},25000).then(r=>{
     if(r&&r.ok){P.set(P.K.cert,{code:r.code,name:r.name,role:r.role,certifiedAt:new Date().toISOString(),score:p.score,total:p.total});renderCert();return}
     fixForm(box,P.message((r&&r.error)||"offline"));
@@ -857,21 +858,21 @@ function submitCert(box){
 }
 function renderCert(){
   const box=$("#certbox"),p=st.passed;
-  if(!p){box.innerHTML='<div class="locked"><p>Pass the mock audit to unlock your certificate.</p><a class="btn" href="#mock">Go to the mock audit</a></div>';return}
+  if(!p){box.innerHTML='<div class="locked"><p>Pass the mock audit to finish the training.</p><a class="btn" href="#mock">Go to the mock audit</a></div>';return}
   const c=certRecord();
   const stale=!c||(c.demo&&P.C.apiUrl)||(!c.restored&&c.name&&st.name&&c.name.toLowerCase()!==st.name.toLowerCase());
   if(stale){submitCert(box);return}
   const pct=Math.round(p.score/p.total*100),resident=(c.role||st.role)==="Resident";
   let conf="";
   if(st.fresh&&!reduce){const cols=["#ffcf33","#ff7b70","#7b72f0","#3fd0bf","#6aa9ff"];conf='<div class="conf" aria-hidden="true">'+Array.from({length:28},(_,k)=>'<i style="left:'+((k*37)%100)+"%;background:"+cols[k%5]+";animation-delay:"+((k%7)*0.12).toFixed(2)+'s"></i>').join("")+"</div>";st.fresh=false;save()}
-  box.innerHTML='<div class="cert">'+conf+'<div class="ch"><svg class="badge" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="38" class="bc"/><path d="M26 43l11 11 21-24" class="bk"/></svg><div><p class="k">Certified PICU hand hygiene auditor</p><p class="nm">'+esc(c.name||st.name)+'</p></div></div>'+
+  box.innerHTML='<div class="cert">'+conf+'<div class="ch"><svg class="badge" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="38" class="bc"/><path d="M26 43l11 11 21-24" class="bk"/></svg><div><p class="k">PICU hand hygiene audit training: completed</p><p class="nm">'+esc(c.name||st.name)+'</p></div></div>'+
     "<dl><div><dt>Mock audit</dt><dd>"+p.score+" of "+p.total+" ("+pct+"%)</dd></div><div><dt>Date</dt><dd>"+esc(p.date)+"</dd></div><div><dt>Auditor code</dt><dd>"+esc(c.code)+"</dd></div></dl>"+
-    '<div class="next">'+(c.demo?'<p class="dnote">Demo mode: this certificate is stored on this phone only.</p>':'<p class="snote">Registered. The PICU audit team has been notified.</p>')+
+    '<div class="next">'+(c.demo?'<p class="dnote">Demo mode: this record is stored on this phone only.</p>':'<p class="snote">You are on the unit auditor list. The PICU audit team has been notified.</p>')+
     '<h3>'+(resident?"What earns your ITER audit credit":"Next steps")+'</h3><ol><li>Open the audit app and add it to your home screen.</li><li>Do your paired first session with a validated auditor.</li><li>Complete three 20-minute sessions '+(resident?"this block":"this month")+': at least 15 opportunities, one on call (3 pm to 8 am) or on a Friday or Saturday.</li>'+(resident?"<li>Present your block results at the last huddle: three minutes on your numbers, the weakest moment and one fix.</li>":"")+'</ol>'+
-    '<p class="keep">Keep your auditor code. You need it to use the app on another phone.</p>'+
+    '<p class="keep">Keep your auditor code. You need it to use the app on another phone.</p><p class="disc">A record of training completion for the PICU unit audit. It is not an official certificate.</p>'+
     '<div class="cacts"><a class="btn" href="index.html">Open the audit app</a><button class="btn ghost" type="button" id="copy">Copy my result</button><span class="copied" id="copied" aria-live="polite"></span></div></div></div>';
   $("#copy").addEventListener("click",async()=>{
-    const txt=(c.name||st.name)+": certified PICU hand hygiene auditor, code "+c.code+". Mock audit "+p.score+" of "+p.total+" ("+pct+"%), "+p.date+", attempt "+p.attempt+".";
+    const txt=(c.name||st.name)+": completed the PICU hand hygiene audit training, auditor code "+c.code+". Mock audit "+p.score+" of "+p.total+" ("+pct+"%), "+p.date+", attempt "+p.attempt+".";
     try{await navigator.clipboard.writeText(txt);$("#copied").textContent="Copied"}
     catch(e){$("#copied").textContent="";if(!$(".copybox",box)){const t=document.createElement("textarea");t.className="copybox";t.rows=3;t.readOnly=true;t.value=txt;$(".cacts",box).after(t);t.select()}}
   });

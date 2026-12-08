@@ -6,13 +6,13 @@ Live app (after GitHub Pages is switched on): https://zahraaalllawati.github.io/
 
 ## How it works
 
-- `training.html`: the training module and a 10-case mock audit. Pass mark 80%. Passing registers the person as a certified auditor and gives them an auditor code.
-- `index.html`: the audit app. It opens on "Start audit session" for certified auditors and records date, time, shift and auditor name automatically. Entries wait on the phone when there is no signal and send when it returns.
+- `training.html`: the training module and a 10-case mock audit. Pass mark 80%. Passing adds the person to the unit auditor list and gives them an auditor code.
+- `index.html`: the audit app. It opens on "Start audit session" for trained auditors and records date, time, shift and auditor name automatically. Entries wait on the phone when there is no signal and send when it returns.
 - `apps-script/Code.gs`: a small Google Apps Script attached to the audit spreadsheet. It:
   - writes each entry to **Form Responses 1** in exactly the same format as the Google Form, so the Monthly Summary keeps working;
-  - keeps a **Certified auditors** tab (code, name, role, score, date);
+  - keeps a **Trained auditors** tab (code, name, role, score, date);
   - emails the sheet owner each time someone passes;
-  - refuses entries from anyone who is not certified.
+  - refuses entries from anyone who has not completed the training.
 - No patient information is collected. Staff are recorded by role only.
 
 ## One-time setup (sheet owner)
@@ -22,7 +22,7 @@ Live app (after GitHub Pages is switched on): https://zahraaalllawati.github.io/
 3. **Deploy.** Deploy > New deployment > Select type: Web app. Execute as: **Me**. Who has access: **Anyone**. Deploy, then copy the Web app URL.
 4. **Point the app at the sheet.** Put that URL in `config.js` as `apiUrl` and commit.
 5. **Switch on GitHub Pages.** In this repository: Settings > Pages > Build and deployment > Deploy from a branch > `main`, folder `/ (root)` > Save. The app goes live at the address above within a minute or two.
-6. **Close the old Google Form** to new responses, so every new entry comes through the app from a certified auditor.
+6. **Close the old Google Form** to new responses, so every new entry comes through the app from a trained auditor.
 
 When the script code changes later: Deploy > Manage deployments > edit > Version: New version > Deploy. The URL stays the same.
 
@@ -30,7 +30,7 @@ When the script code changes later: Deploy > Manage deployments > edit > Version
 
 1. Open the app link on your phone and tap **Start the training**.
 2. Enter your name, role and the unit access code you were given at orientation.
-3. Work through the module and pass the mock audit. Your certificate shows your auditor code.
+3. Work through the module and pass the mock audit. The completion screen shows your auditor code. It is a record of training for the unit audit, not an official certificate.
 4. Add the app to your home screen. On iPhone: Safari > Share > Add to Home Screen. On Android: Chrome > menu > Install app.
 5. Open the app from your home screen and tap **Start audit session**.
 

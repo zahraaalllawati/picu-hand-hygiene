@@ -19,7 +19,7 @@ const MIN_QUESTIONS = 20;        // a certification must report at least this ma
 const UNDO_MINUTES = 15;         // an auditor can undo their own entry for this long
 
 const RESPONSES_SHEET = 'Form Responses 1';
-const AUDITORS_SHEET = 'Certified auditors';
+const AUDITORS_SHEET = 'Trained auditors';
 
 const CATEGORIES = ['Doctor', 'Nurse', 'Allied Health', 'Visiting Teams', 'Others'];
 const MOMENTS = ['Before touching a patient', 'Before clean/aseptic procedure', 'After body fluid exposure risk', 'After touching a patient', 'After touching patient surroundings'];
@@ -35,7 +35,7 @@ function setup() {
   let a = ss.getSheetByName(AUDITORS_SHEET);
   if (!a) {
     a = ss.insertSheet(AUDITORS_SHEET);
-    a.appendRow(['Auditor code', 'Name', 'Role', 'Score', 'Out of', 'Percent', 'Certified at', 'Status', 'Device']);
+    a.appendRow(['Auditor code', 'Name', 'Role', 'Score', 'Out of', 'Percent', 'Completed at', 'Status', 'Device']);
     a.setFrozenRows(1);
     a.getRange('A1:I1').setFontWeight('bold');
   }
@@ -161,10 +161,10 @@ function certify_(b) {
       const ss = SpreadsheetApp.getActive();
       const when = Utilities.formatDate(now, ss.getSpreadsheetTimeZone(), 'd MMM yyyy, HH:mm');
       MailApp.sendEmail(notifyAddress_(),
-        'PICU Hands: ' + name + ' is certified to audit',
+        'PICU Hands: ' + name + ' has completed the audit training',
         name + ' (' + role + ') passed the hand hygiene auditor module on ' + when + ' with ' + score + ' of ' + total + ' (' + pct + '%).\n\n' +
-        'Auditor code: ' + code + (isNew ? '' : ' (re-certified, same code)') + '\n\n' +
-        'Certified auditors: ' + ss.getUrl() + '#gid=' + a.getSheetId());
+        'Auditor code: ' + code + (isNew ? '' : ' (repeated the training, same code)') + '\n\n' +
+        'Trained auditors: ' + ss.getUrl() + '#gid=' + a.getSheetId());
     } catch (mailErr) {
       // the certification still counts if the email fails
     }
