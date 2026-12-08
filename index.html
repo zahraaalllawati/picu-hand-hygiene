@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PICU Hands</title>
+<meta name="description" content="Hand hygiene audit app for the PICU: record WHO 5 Moments observations straight into the unit audit sheet.">
+<meta name="theme-color" content="#C2255C">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PICU Hands">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@500;700&display=swap">
+<script src="config.js"></script>
+<script src="common.js"></script>
+<style>
+:root{--bg:#F0F7F8;--surface:#fff;--ink:#10262F;--muted:#4B6570;--line:#D5E2E6;--pri:#0A6B78;--onpri:#fff;--acc:#FFCF33;--onacc:#10262F;--ok:#0A6B78;--onok:#fff;--warn:#E5483D;--warntext:#B3261E;--head:#0A6B78;--onhead:#fff;--m1:#C9352C;--m2:#4A3FC0;--m3:#F2A12E;--m4:#0B7A6D;--m5:#1B63C4;color-scheme:light}
+[data-brand=lagoon]{--bg:#F3F2FF;--ink:#1B1840;--muted:#55527A;--line:#DCD9F2;--pri:#5146C9;--acc:#2FD3B9;--onacc:#1B1840;--ok:#5146C9;--warn:#E8590C;--warntext:#A63D00;--head:#5146C9}
+[data-brand=raspberry]{--bg:#FFF0F6;--ink:#2B1B24;--muted:#6B5160;--line:#F0D3E0;--pri:#C2255C;--acc:#FFD43B;--onacc:#2B1B24;--ok:#087F5B;--warn:#C2255C;--warntext:#A61E4D;--head:#C2255C}
+[data-brand=night]{--bg:#0F1B2D;--surface:#16263D;--ink:#EAF2FF;--muted:#A9B8CC;--line:#2A3B55;--pri:#3DDC97;--onpri:#0F1B2D;--acc:#6AA9FF;--onacc:#0F1B2D;--ok:#3DDC97;--onok:#0F1B2D;--warn:#FF6B81;--warntext:#FF9AAA;--head:#16263D;--onhead:#EAF2FF;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:17px/1.5 "Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3{font-family:Lexend,"Atkinson Hyperlegible",system-ui,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:30px}h2{font-size:22px}h3{font-size:17px}
+p{margin:0}button,input,select{font:inherit;color:inherit}
+a{color:var(--pri)}
+[data-brand=night] a{color:var(--acc)}
+.bar{position:sticky;top:0;z-index:10;background:var(--head);color:var(--onhead);padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px}
+.bar .logo{width:34px;height:34px;flex:none}
+.bar b{font-family:Lexend,sans-serif;font-size:18px}
+.sync{margin-left:auto;font-size:13px;font-weight:700;border-radius:999px;padding:5px 11px;background:rgba(255,255,255,.18);border:0;color:inherit;cursor:pointer;min-height:34px}
+.sync.wait{background:var(--acc);color:var(--onacc)}
+main{max-width:640px;margin:0 auto;padding:16px}
+.view{display:none}.view.on{display:block}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:14px;border:2px solid transparent;background:var(--pri);color:var(--onpri);font-weight:700;font-size:17px;cursor:pointer;text-decoration:none;padding:10px 16px}
+.btn.alt{background:transparent;border-color:var(--line);color:var(--ink)}
+.btn.big{min-height:76px;font-size:21px;font-family:Lexend,sans-serif;border-radius:18px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,.chip:focus-visible,.mom:focus-visible,.act:focus-visible,.sync:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pill{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--bg);border:1px solid var(--line)}
+.demo{background:var(--acc);color:var(--onacc);border-radius:12px;padding:10px 12px;font-weight:700;font-size:15px;margin-bottom:14px}
+.links{display:grid;gap:8px}
+.links a{display:flex;justify-content:space-between;align-items:center;min-height:50px;padding:0 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--ink);font-weight:700}
+.prog{display:grid;gap:10px;margin-top:12px}
+.pr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center}
+.pr .track{grid-column:1/-1;height:10px;border-radius:999px;background:var(--line);overflow:hidden}
+.pr .track i{display:block;height:100%;background:var(--ok);border-radius:999px}
+.pr b{white-space:nowrap}
+.field{display:grid;gap:6px;margin-top:12px}
+.field input{min-height:50px;border:2px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--surface);font-size:17px;text-transform:uppercase}
+.err{color:var(--warntext);font-weight:700;min-height:1.4em;margin-top:8px}
+.top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.top .shift{min-height:40px;border-radius:999px;border:0;padding:0 14px;background:var(--acc);color:var(--onacc);font-weight:700;cursor:pointer}
+.top .tm{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums}
+.q{margin-bottom:16px}
+.q>h3{margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:46px;border-radius:999px;border:2px solid var(--line);background:var(--surface);padding:0 16px;cursor:pointer;font-weight:700}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.moms{display:grid;gap:8px}
+.mom{display:flex;align-items:center;gap:10px;min-height:52px;border-radius:14px;border:2px solid var(--line);background:var(--surface);padding:6px 12px;text-align:left;cursor:pointer;font-size:16px}
+.mom[aria-pressed=true]{border-color:var(--pri);box-shadow:inset 0 0 0 1px var(--pri)}
+[data-brand=night] .mom[aria-pressed=true]{border-color:var(--pri)}
+.mb{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:#fff;font:700 15px/1 Lexend,sans-serif;flex:none}
+.tick{margin-left:auto;width:24px;height:24px;border-radius:7px;border:2px solid var(--line);flex:none;display:grid;place-items:center}
+.mom[aria-pressed=true] .tick{background:var(--pri);border-color:var(--pri);color:var(--onpri)}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.act{min-height:56px;border-radius:14px;border:2px solid var(--line);background:var(--surface);font-weight:700;cursor:pointer;padding:4px}
+.act[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:var(--onok)}
+.act.miss[aria-pressed=true]{background:color-mix(in srgb,var(--warn) 16%,var(--surface));border-color:var(--warn);color:var(--warntext)}
+.yn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.note{font-size:14px;color:var(--muted);margin-top:6px;min-height:1.3em}
+.save{position:sticky;bottom:0;background:linear-gradient(to top,var(--bg) 70%,transparent);padding:12px 0 calc(8px + env(safe-area-inset-bottom));display:grid;gap:8px}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:30;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.stats div{background:var(--bg);border-radius:12px;padding:10px;text-align:center}
+.stats b{display:block;font:700 26px/1.1 Lexend,sans-serif}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px}
+td,th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left}
+td.n,th.n{text-align:right;white-space:nowrap}
+ol.steps{padding-left:22px;display:grid;gap:6px;margin:8px 0 0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#fff"></rect><g style="fill:var(--head)"><rect x="186" y="150" width="40" height="170" rx="20"></rect><rect x="234" y="128" width="40" height="190" rx="20"></rect><rect x="282" y="140" width="40" height="180" rx="20"></rect><rect x="330" y="176" width="36" height="150" rx="18"></rect><rect x="180" y="250" width="190" height="170" rx="70"></rect><rect x="150" y="236" width="46" height="140" rx="23" transform="rotate(-30 196 376)"></rect></g><path d="M276 272c0 0-34 38-34 62a34 34 0 0 0 68 0c0-24-34-62-34-62z" fill="#fff"></path></svg>
+  <b id="appname">PICU Hands</b>
+  <button class="sync" id="sync" type="button" aria-live="polite">Ready</button>
+</header>
+
+<main>
+  <div class="demo" id="demo" hidden>Demo mode: entries stay on this phone until the sheet connection is set up.</div>
+
+  <section class="view" id="v-home" aria-labelledby="h-home">
+    <div id="home-new" hidden>
+      <div class="card">
+        <h1 id="h-home">Hand hygiene audit</h1>
+        <p class="muted" style="margin-top:8px">Before you can record audits, complete the training and pass the mock audit (80%). It takes about 15 minutes, and you get a certificate at the end.</p>
+        <a class="btn" href="training.html" style="margin-top:16px">Start the training</a>
+      </div>
+      <div class="card">
+        <h2>Already certified?</h2>
+        <p class="muted small" style="margin-top:6px">Using a new phone? Enter the auditor code from your certificate.</p>
+        <form id="restore" class="field" novalidate>
+          <label for="code"><b>Auditor code</b></label>
+          <input id="code" name="code" placeholder="HH-XXXX" autocomplete="off" inputmode="text" maxlength="7">
+          <button class="btn alt" type="submit">Restore my access</button>
+          <p class="err" id="restore-err" aria-live="polite"></p>
+        </form>
+      </div>
+    </div>
+
+    <div id="home-cert" hidden>
+      <div class="card">
+        <p class="muted small" id="hello-sub">Certified auditor</p>
+        <h1 id="hello">Hello</h1>
+        <div class="row" style="margin-top:10px"><span class="pill" id="role-pill">Resident</span><span class="pill" id="code-pill">HH-0000</span></div>
+        <a class="btn big" href="#audit" id="start-btn" style="margin-top:16px">Start audit session</a>
+      </div>
+      <div class="card">
+        <h2 id="prog-title">Your last 28 days</h2>
+        <div class="prog" id="prog"></div>
+        <p class="small muted" id="prog-src" style="margin-top:10px"></p>
+      </div>
+      <div class="links">
+        <a href="training.html">Training refresher <span aria-hidden="true">&rsaquo;</span></a>
+        <a href="#install">Put the app on your home screen <span aria-hidden="true">&rsaquo;</span></a>
+        <a href="#settings">My details and settings <span aria-hidden="true">&rsaquo;</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-audit" aria-labelledby="h-audit">
+    <h1 id="h-audit" class="sr" style="position:absolute;left:-9999px">Audit session</h1>
+    <div class="top">
+      <button class="shift" id="shift" type="button" aria-label="Shift, tap to change">Am Shift</button>
+      <span class="pill" id="count">0 saved</span>
+      <span class="tm" id="timer" aria-live="off">00:00 of 20:00</span>
+    </div>
+    <p class="note" id="tip" style="margin:-4px 0 12px">One save is one opportunity. Tick every moment that applies to it.</p>
+    <div class="q"><h3>Who did you watch?</h3><div class="chips" id="cats" role="group" aria-label="Professional category"></div></div>
+    <div class="q"><h3>Moments</h3><div class="moms" id="moms" role="group" aria-label="Indications or moments"></div><p class="note" id="mom-note" aria-live="polite"></p></div>
+    <div class="q"><h3>Action taken</h3><div class="acts" id="acts" role="group" aria-label="Action taken"></div></div>
+    <div class="q"><h3>Gloves worn</h3><div class="yn" id="gloves" role="group" aria-label="Glove worn"></div></div>
+    <div class="q"><h3>Hand rub dispenser within arm's reach?</h3><div class="chips" id="disp" role="group" aria-label="Dispenser within reach"></div></div>
+    <div class="save">
+      <button class="btn" id="save" type="button" disabled>Save opportunity</button>
+      <div class="row" style="flex-wrap:nowrap">
+        <button class="btn alt" id="undo" type="button" hidden>Undo last</button>
+        <button class="btn alt" id="end" type="button">End session</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-summary" aria-labelledby="h-sum">
+    <div class="card">
+      <h1 id="h-sum">Session saved</h1>
+      <p class="muted" id="sum-sub" style="margin-top:6px"></p>
+      <div class="stats" id="sum-stats"></div>
+      <table id="sum-table" aria-label="Results by moment"></table>
+      <p class="small muted" id="sum-sync" style="margin-top:12px"></p>
+    </div>
+    <div class="row" style="flex-wrap:nowrap"><a class="btn alt" href="#home">Home</a><a class="btn" href="#audit" id="again">New session</a></div>
+  </section>
+
+  <section class="view" id="v-settings" aria-labelledby="h-set">
+    <div class="card">
+      <h1 id="h-set">My details</h1>
+      <table id="me"></table>
+    </div>
+    <div class="card">
+      <h2>Waiting entries</h2>
+      <p class="muted small" id="q-info" style="margin-top:6px"></p>
+      <button class="btn alt" id="send-now" type="button" style="margin-top:12px">Send now</button>
+    </div>
+    <div class="card">
+      <h2>Using a shared phone?</h2>
+      <p class="muted small" style="margin-top:6px">Remove your details when you finish. You can restore them later with your auditor code.</p>
+      <button class="btn alt" id="signout" type="button" style="margin-top:12px">Remove my details from this phone</button>
+      <p class="err" id="signout-err" aria-live="polite"></p>
+    </div>
+    <a class="btn alt" href="#home">Back</a>
+  </section>
+
+  <section class="view" id="v-install" aria-labelledby="h-inst">
+    <div class="card">
+      <h1 id="h-inst">Put PICU Hands on your home screen</h1>
+      <button class="btn" id="install-btn" type="button" hidden style="margin-top:14px">Install the app</button>
+      <h2 style="margin-top:18px">iPhone</h2>
+      <ol class="steps"><li>Open this page in Safari.</li><li>Tap the Share button.</li><li>Tap Add to Home Screen, then Add.</li></ol>
+      <h2 style="margin-top:18px">Android</h2>
+      <ol class="steps"><li>Open this page in Chrome.</li><li>Tap the menu (three dots).</li><li>Tap Install app or Add to Home screen.</li></ol>
+      <p class="muted small" style="margin-top:14px">The icon opens straight into the app, and it keeps working without signal: entries wait on the phone and send when you're back online.</p>
+    </div>
+    <a class="btn alt" href="#home">Back</a>
+  </section>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const P=window.PICU,C=P.C,V=P.V,K=P.K;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const MC=["var(--m1)","var(--m2)","var(--m3)","var(--m4)","var(--m5)"];
+const ACT_LABEL=["Hand rub","Hand wash","Missed"];
+const UNDO_MS=15*60000;
+let cert=P.get(K.cert,null),sess=P.get(K.session,null),sticky=P.get(K.sticky,{cat:null,disp:0});
+let cur={cat:sticky.cat,mom:[],act:null,glove:1,disp:sticky.disp};
+let lastSaved=null,timerId=null,deferred=null;
+
+$("#appname").textContent=C.appName||"PICU Hands";
+if(!C.apiUrl)$("#demo").hidden=false;
+const meta=document.querySelector('meta[name=theme-color]');if(meta)meta.content=getComputedStyle(document.documentElement).getPropertyValue("--head").trim()||"#0A6B78";
+
+function shiftLabel(s){return s==="Night Shift"?"Night Shift (on call)":"Am Shift"}
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2600)}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+function updateSync(){
+  const q=P.get(K.queue,[]),b=$("#sync");
+  if(!cert){b.textContent="Not certified";b.classList.remove("wait");return}
+  if(cert.demo){b.textContent="Demo";b.classList.add("wait");return}
+  if(q.length){b.textContent=q.length+" waiting";b.classList.add("wait")}else{b.textContent="All sent";b.classList.remove("wait")}
+}
+function trySend(){if(!cert||cert.demo)return Promise.resolve();return P.flush().then(r=>{updateSync();if(r&&r.error==="not-certified")toast(P.message("not-certified"));if(r&&r.rejected&&r.rejected.length)toast(r.rejected.length+" entry could not be saved: "+r.rejected[0].reason);return r})}
+$("#sync").addEventListener("click",()=>{trySend().then(()=>{const q=P.get(K.queue,[]);toast(q.length?q.length+" still waiting. They'll send when you're online.":"Everything is in the sheet.")})});
+addEventListener("online",trySend);
+
+/* home */
+function firstName(n){return String(n||"").split(" ")[0]||"there"}
+function renderHome(){
+  $("#home-new").hidden=!!cert;$("#home-cert").hidden=!cert;
+  if(!cert)return;
+  $("#hello").textContent="Hello, "+firstName(cert.name);
+  $("#role-pill").textContent=cert.role||"Auditor";
+  $("#code-pill").textContent=cert.code;
+  $("#start-btn").textContent=sess?"Continue session ("+sess.count+" saved)":"Start audit session";
+  $("#prog-title").textContent=cert.role==="Resident"?"Your audit credit this block":"Your last 28 days";
+  renderProgress(localStats(),"Counted on this phone.");
+  if(C.apiUrl&&!cert.demo)P.api("stats",{code:cert.code},12000).then(r=>{if(r&&r.ok)renderProgress({sessions:r.last28.sessions,entries:r.last28.entries,nightOrWeekend:r.nightOrWeekend},"From the audit sheet, last 28 days.")});
+}
+function localStats(){
+  const h=P.get(K.history,[]),cut=Date.now()-28*86400000,s={},nw={};let n=0;
+  h.forEach(x=>{const t=new Date(x.ts).getTime();if(t<cut)return;n++;s[x.sessionId]=1;const d=new Date(x.ts).getDay();if(x.shift==="Night Shift"||d===5||d===6)nw[x.sessionId]=1});
+  return{sessions:Object.keys(s).length,entries:n,nightOrWeekend:Object.keys(nw).length};
+}
+function renderProgress(st,src){
+  const goals=[["Sessions",st.sessions,3],["Opportunities",st.entries,15],["On-call or Friday/Saturday sessions",st.nightOrWeekend,1]];
+  $("#prog").innerHTML=goals.map(g=>{const pct=Math.min(100,Math.round(g[1]/g[2]*100));return '<div class="pr"><span>'+g[0]+'</span><b>'+g[1]+' of '+g[2]+'</b><span class="track"><i style="width:'+pct+'%"></i></span></div>'}).join("");
+  $("#prog-src").textContent=src;
+}
+$("#restore").addEventListener("submit",e=>{
+  e.preventDefault();const code=$("#code").value.trim().toUpperCase(),err=$("#restore-err");err.textContent="";
+  if(!/^HH-[A-Z0-9]{4}$/.test(code)){err.textContent="Codes look like HH-AB12.";return}
+  P.api("restore",{code}).then(r=>{
+    if(r&&r.ok){cert={code:r.code,name:r.name,role:r.role,certifiedAt:new Date().toISOString(),restored:true};P.set(K.cert,cert);toast("Welcome back, "+firstName(r.name));route()}
+    else err.textContent=P.message(r&&r.error||"offline");
+  });
+});
+
+/* audit form */
+function buildForm(){
+  $("#cats").innerHTML=V.categories.map((c,i)=>'<button type="button" class="chip" data-i="'+i+'" aria-pressed="false">'+esc(c)+'</button>').join("");
+  $("#moms").innerHTML=V.moments.map((m,i)=>'<button type="button" class="mom" data-i="'+i+'" aria-pressed="false"><span class="mb" style="background:'+MC[i]+(i===2?';color:#1d1400':'')+'">'+(i+1)+'</span><span>'+esc(m)+'</span><span class="tick" aria-hidden="true"></span></button>').join("");
+  $("#acts").innerHTML=V.actions.map((a,i)=>'<button type="button" class="act'+(i===2?' miss':'')+'" data-i="'+i+'" aria-pressed="false">'+ACT_LABEL[i]+'</button>').join("");
+  $("#gloves").innerHTML=V.gloves.map((g,i)=>'<button type="button" class="act" data-i="'+i+'" aria-pressed="false">'+g+'</button>').join("");
+  $("#disp").innerHTML=V.dispenserShort.map((d,i)=>'<button type="button" class="chip" data-i="'+i+'" aria-pressed="false">'+esc(d)+'</button>').join("");
+  $("#cats").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;cur.cat=+b.dataset.i;paint()});
+  $("#moms").addEventListener("click",e=>{
+    const b=e.target.closest(".mom");if(!b)return;const i=+b.dataset.i,note=$("#mom-note");note.textContent="";
+    if(cur.mom.includes(i))cur.mom=cur.mom.filter(x=>x!==i);
+    else{
+      if(i===3&&cur.mom.includes(4)){cur.mom=cur.mom.filter(x=>x!==4);note.textContent="4 and 5 never go together: touched the child means Moment 4."}
+      if(i===4&&cur.mom.includes(3)){cur.mom=cur.mom.filter(x=>x!==3);note.textContent="4 and 5 never go together: touched only the surroundings means Moment 5."}
+      if(cur.mom.length>=3){note.textContent="Three moments at most for one opportunity.";paint();return}
+      cur.mom.push(i);
+    }
+    paint();
+  });
+  $("#acts").addEventListener("click",e=>{const b=e.target.closest(".act");if(!b)return;cur.act=+b.dataset.i;paint()});
+  $("#gloves").addEventListener("click",e=>{const b=e.target.closest(".act");if(!b)return;cur.glove=+b.dataset.i;paint()});
+  $("#disp").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;cur.disp=+b.dataset.i;paint()});
+}
+function paint(){
+  $$("#cats .chip").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.i===cur.cat)));
+  $$("#moms .mom").forEach(b=>{const on=cur.mom.includes(+b.dataset.i);b.setAttribute("aria-pressed",String(on));b.querySelector(".tick").textContent=on?"✓":""});
+  $$("#acts .act").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.i===cur.act)));
+  $$("#gloves .act").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.i===cur.glove)));
+  $$("#disp .chip").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.i===cur.disp)));
+  $("#save").disabled=!(cur.cat!=null&&cur.mom.length&&cur.act!=null&&cur.glove!=null&&cur.disp!=null);
+}
+function startSession(){
+  const now=new Date(),p=n=>String(n).padStart(2,"0");
+  const stamp=now.getFullYear()+p(now.getMonth()+1)+p(now.getDate())+p(now.getHours())+p(now.getMinutes())+p(now.getSeconds());
+  sess={id:cert.code+"-"+stamp,start:now.toISOString(),shift:P.shiftFor(now),count:0,good:0,byMom:[[0,0],[0,0],[0,0],[0,0],[0,0]]};
+  P.set(K.session,sess);
+}
+function renderAudit(){
+  if(!sess)startSession();
+  $("#shift").textContent=shiftLabel(sess.shift);
+  $("#count").textContent=sess.count+" saved";
+  $("#undo").hidden=!(lastSaved&&Date.now()-lastSaved.at<UNDO_MS);
+  paint();tickTimer();clearInterval(timerId);timerId=setInterval(tickTimer,1000);
+}
+function tickTimer(){
+  if(!sess)return;const s=Math.max(0,Math.floor((Date.now()-new Date(sess.start).getTime())/1000)),p=n=>String(n).padStart(2,"0"),goal=(C.sessionMinutes||20);
+  $("#timer").textContent=p(Math.floor(s/60))+":"+p(s%60)+" of "+goal+":00";
+  if(s>=goal*60)$("#tip").textContent=goal+" minutes done. End the session when you're ready.";
+}
+$("#shift").addEventListener("click",()=>{sess.shift=sess.shift==="Am Shift"?"Night Shift":"Am Shift";P.set(K.session,sess);$("#shift").textContent=shiftLabel(sess.shift);toast("Shift set to "+shiftLabel(sess.shift))});
+$("#save").addEventListener("click",()=>{
+  if($("#save").disabled)return;
+  const now=new Date();
+  const entry={id:P.uid(),sessionId:sess.id,ts:P.isoLocal(now),category:V.categories[cur.cat],moments:cur.mom.slice().sort().map(i=>V.moments[i]),action:V.actions[cur.act],shift:sess.shift,dispenser:V.dispenser[cur.disp],glove:V.gloves[cur.glove]};
+  const q=P.get(K.queue,[]);q.push(entry);P.set(K.queue,q);
+  const good=cur.act<2;sess.count++;if(good)sess.good++;cur.mom.forEach(i=>{sess.byMom[i][1]++;if(good)sess.byMom[i][0]++});P.set(K.session,sess);
+  const h=P.get(K.history,[]);h.push({id:entry.id,ts:entry.ts,sessionId:sess.id,shift:sess.shift,good,moms:cur.mom.slice(),act:cur.act});P.set(K.history,h.slice(-1000));
+  lastSaved={id:entry.id,at:Date.now(),good,moms:cur.mom.slice()};
+  sticky={cat:cur.cat,disp:cur.disp};P.set(K.sticky,sticky);
+  cur.mom=[];cur.act=null;cur.glove=1;$("#mom-note").textContent="";
+  $("#count").textContent=sess.count+" saved";$("#undo").hidden=false;paint();
+  toast("Saved. "+sess.count+" in this session.");
+  if(navigator.vibrate)try{navigator.vibrate(30)}catch(e){}
+  window.scrollTo({top:0,behavior:"smooth"});
+  trySend();
+});
+$("#undo").addEventListener("click",()=>{
+  if(!lastSaved)return;const id=lastSaved.id,q=P.get(K.queue,[]);
+  const finish=()=>{sess.count--;if(lastSaved.good)sess.good--;lastSaved.moms.forEach(i=>{sess.byMom[i][1]--;if(lastSaved.good)sess.byMom[i][0]--});P.set(K.session,sess);P.set(K.history,P.get(K.history,[]).filter(x=>x.id!==id));lastSaved=null;$("#undo").hidden=true;$("#count").textContent=sess.count+" saved";toast("Last entry removed.");updateSync()};
+  if(q.some(x=>x.id===id)){P.set(K.queue,q.filter(x=>x.id!==id));finish();return}
+  if(cert.demo){finish();return}
+  P.api("undo",{code:cert.code,id}).then(r=>{if(r&&r.ok)finish();else toast(r&&r.error==="too-late"?"Too late to undo. Tell the audit lead.":P.message(r&&r.error||"offline"))});
+});
+$("#end").addEventListener("click",()=>{
+  if(!sess)return;
+  if(sess.count===0){P.del(K.session);sess=null;clearInterval(timerId);location.hash="home";return}
+  P.set("picu-hh-lastsession",sess);P.del(K.session);sess=null;lastSaved=null;clearInterval(timerId);location.hash="summary";
+});
+
+/* summary */
+function renderSummary(){
+  const s=P.get("picu-hh-lastsession",null);if(!s){location.hash="home";return}
+  const pct=s.count?Math.round(s.good/s.count*100):0,mins=Math.max(1,Math.round((Date.now()-new Date(s.start).getTime())/60000));
+  $("#sum-sub").textContent=shiftLabel(s.shift)+", about "+mins+(mins===1?" minute.":" minutes.");
+  $("#sum-stats").innerHTML='<div><b>'+s.count+'</b><span class="small">opportunities</span></div><div><b>'+s.good+'</b><span class="small">hands cleaned</span></div><div><b>'+pct+'%</b><span class="small">compliance</span></div>';
+  $("#sum-table").innerHTML='<tr><th>Moment</th><th class="n">Cleaned</th></tr>'+V.moments.map((m,i)=>s.byMom[i][1]?'<tr><td>'+(i+1)+'. '+esc(m)+'</td><td class="n">'+s.byMom[i][0]+' of '+s.byMom[i][1]+'</td></tr>':"").join("");
+  const q=P.get(K.queue,[]);$("#sum-sync").textContent=cert&&cert.demo?"Demo mode: kept on this phone only.":q.length?q.length+" entries are waiting to send. They'll go as soon as you're online.":"All entries are in the audit sheet.";
+}
+
+/* settings */
+function renderSettings(){
+  $("#me").innerHTML=cert?'<tr><th>Name</th><td>'+esc(cert.name)+'</td></tr><tr><th>Role</th><td>'+esc(cert.role||"")+'</td></tr><tr><th>Auditor code</th><td>'+esc(cert.code)+'</td></tr><tr><th>Certified</th><td>'+esc(new Date(cert.certifiedAt).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}))+'</td></tr>':'<tr><td>Not certified on this phone.</td></tr>';
+  const q=P.get(K.queue,[]);$("#q-info").textContent=q.length?q.length+" entries are waiting to send.":"Nothing waiting. Everything has been sent.";
+}
+$("#send-now").addEventListener("click",()=>trySend().then(()=>{renderSettings();const q=P.get(K.queue,[]);toast(q.length?"Still offline. Try again later.":"Everything is in the sheet.")}));
+$("#signout").addEventListener("click",()=>{
+  const q=P.get(K.queue,[]);if(q.length&&!cert.demo){$("#signout-err").textContent="Send your "+q.length+" waiting entries first (needs signal).";return}
+  [K.cert,K.session,K.sticky,K.history,K.queue,"picu-hh-lastsession","picu-hh-auditor-v1"].forEach(P.del);cert=null;sess=null;toast("Your details are removed from this phone.");location.hash="home";
+});
+
+/* install */
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;$("#install-btn").hidden=false});
+$("#install-btn").addEventListener("click",()=>{if(!deferred)return;deferred.prompt();deferred.userChoice.finally(()=>{deferred=null;$("#install-btn").hidden=true})});
+
+/* routing */
+const VIEWS=["home","audit","summary","settings","install"];
+function route(){
+  cert=P.get(K.cert,null);sess=P.get(K.session,null);
+  let v=location.hash.slice(1);if(!VIEWS.includes(v))v="home";
+  if((v==="audit"||v==="settings")&&!cert)v="home";
+  if(v!=="audit")clearInterval(timerId);
+  $$(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));
+  if(v==="home")renderHome();
+  if(v==="audit")renderAudit();
+  if(v==="summary")renderSummary();
+  if(v==="settings")renderSettings();
+  updateSync();window.scrollTo(0,0);
+}
+buildForm();addEventListener("hashchange",route);route();trySend();P.registerSW();
+}
+</script>
+</body>
+</html>
