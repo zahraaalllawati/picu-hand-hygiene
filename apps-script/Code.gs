@@ -35,10 +35,11 @@ function setup() {
   let a = renameOldTab_(ss);
   if (!a) {
     a = ss.insertSheet(AUDITORS_SHEET);
-    a.appendRow(['Auditor code', 'Name', 'Role', 'Score', 'Out of', 'Percent', 'Completed at', 'Status', 'Device']);
+    a.appendRow(['App ID', 'Name', 'Role', 'Score', 'Out of', 'Percent', 'Completed at', 'Status', 'Device']);
     a.setFrozenRows(1);
     a.getRange('A1:I1').setFontWeight('bold');
   }
+  if (String(a.getRange('A1').getValue()) === 'Auditor code') a.getRange('A1').setValue('App ID');
   const r = ss.getSheetByName(RESPONSES_SHEET);
   if (!r) throw new Error('Cannot find the sheet "' + RESPONSES_SHEET + '".');
   columns_(r);
@@ -63,6 +64,7 @@ function doPost(e) {
       case 'checkUnit': return out_(checkUnit_(b));
       case 'certify': return out_(certify_(b));
       case 'restore': return out_(restore_(b));
+      case 'restoreName': return out_(restoreName_(b));
       case 'entries': return out_(entries_(b));
       case 'undo': return out_(undo_(b));
       case 'stats': return out_(stats_(b));
@@ -173,7 +175,7 @@ function certify_(b) {
       MailApp.sendEmail(notifyAddress_(),
         'PICU Hands: ' + name + ' has completed the audit training',
         name + ' (' + role + ') passed the hand hygiene auditor module on ' + when + ' with ' + score + ' of ' + total + ' (' + pct + '%).\n\n' +
-        'Auditor code: ' + code + (isNew ? '' : ' (repeated the training, same code)') + '\n\n' +
+        (isNew ? '' : 'They had completed the training before; this updates their score and date.\n\n') +
         'Trained auditors: ' + ss.getUrl() + '#gid=' + a.getSheetId());
     } catch (mailErr) {
       // the certification still counts if the email fails
@@ -192,6 +194,25 @@ function restore_(b) {
   const f = activeAuditor_(b.code);
   if (!f) { Utilities.sleep(700); return { ok: false, error: 'not-certified' }; }
   return { ok: true, code: f.code, name: f.name, role: f.role };
+}
+
+// A trained auditor on a new phone: find them by the name they trained with, plus the unit access code.
+function restoreName_(b) {
+  if (UNIT_CODE === 'CHANGE-ME') return { ok: false, error: 'unit-not-set' };
+  if (!unitOk_(b.unitCode)) { Utilities.sleep(700); return { ok: false, error: 'unit-code' }; }
+  const clean = function (s) { return norm_(String(s || '').replace(/\s+/g, ' ')); };
+  const name = clean(b.name);
+  if (!name) return { ok: false, error: 'name' };
+  const a = auditorsSheet_();
+  const n = a.getLastRow() - 1;
+  if (n > 0) {
+    const rows = a.getRange(2, 1, n, 8).getValues();
+    for (let i = rows.length - 1; i >= 0; i--) {
+      if (clean(rows[i][1]) === name && rows[i][7] === 'Active') return { ok: true, code: rows[i][0], name: rows[i][1], role: rows[i][2] };
+    }
+  }
+  Utilities.sleep(500);
+  return { ok: false, error: 'not-found' };
 }
 
 function columns_(r) {

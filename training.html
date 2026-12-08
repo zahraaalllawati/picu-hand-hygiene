@@ -827,7 +827,7 @@ function renderResult(){
   const box=$("#case");
   box.innerHTML='<div class="res" style="--c:'+(pass?"var(--good)":"var(--coral)")+'"><span class="big">'+pct+'%</span><h3>'+(pass?"Passed: ":"Not yet: ")+S+" of "+TOTAL+" answers right</h3>"+
     (pass?"<p>Well done. You're ready to audit.</p>":"<p>You need 80%, which is 20 of 24. Look again at:</p><ul>"+miss.map(m=>'<li><a href="#'+m[1]+'">'+esc(m[0])+"</a></li>").join("")+"</ul>")+
-    '<div class="acts">'+(pass?'<a class="btn" href="#certificate">Finish and get your auditor code</a>':"")+'<button class="btn'+(pass?" ghost":"")+'" type="button" id="retake">Retake the mock audit</button></div></div>';
+    '<div class="acts">'+(pass?'<a class="btn" href="#certificate">Finish the training</a>':"")+'<button class="btn'+(pass?" ghost":"")+'" type="button" id="retake">Retake the mock audit</button></div></div>';
   $("#retake").addEventListener("click",()=>{st.i=0;st.ans={};st.chk={};st.counted=false;save();renderCase()});
 }
 
@@ -866,13 +866,13 @@ function renderCert(){
   let conf="";
   if(st.fresh&&!reduce){const cols=["#ffcf33","#ff7b70","#7b72f0","#3fd0bf","#6aa9ff"];conf='<div class="conf" aria-hidden="true">'+Array.from({length:28},(_,k)=>'<i style="left:'+((k*37)%100)+"%;background:"+cols[k%5]+";animation-delay:"+((k%7)*0.12).toFixed(2)+'s"></i>').join("")+"</div>";st.fresh=false;save()}
   box.innerHTML='<div class="cert">'+conf+'<div class="ch"><svg class="badge" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="38" class="bc"/><path d="M26 43l11 11 21-24" class="bk"/></svg><div><p class="k">PICU hand hygiene audit training: completed</p><p class="nm">'+esc(c.name||st.name)+'</p></div></div>'+
-    "<dl><div><dt>Mock audit</dt><dd>"+p.score+" of "+p.total+" ("+pct+"%)</dd></div><div><dt>Date</dt><dd>"+esc(p.date)+"</dd></div><div><dt>Auditor code</dt><dd>"+esc(c.code)+"</dd></div></dl>"+
+    "<dl><div><dt>Mock audit</dt><dd>"+p.score+" of "+p.total+" ("+pct+"%)</dd></div><div><dt>Date</dt><dd>"+esc(p.date)+"</dd></div><div><dt>Role</dt><dd>"+esc(c.role||st.role)+"</dd></div></dl>"+
     '<div class="next">'+(c.demo?'<p class="dnote">Demo mode: this record is stored on this phone only.</p>':'<p class="snote">You are on the unit auditor list. The PICU audit team has been notified.</p>')+
     '<h3>'+(resident?"What earns your ITER audit credit":"Next steps")+'</h3><ol><li>Open the audit app and add it to your home screen.</li><li>Do your paired first session with a validated auditor.</li><li>Complete three 20-minute sessions '+(resident?"this block":"this month")+': at least 15 opportunities, one on call (3 pm to 8 am) or on a Friday or Saturday.</li>'+(resident?"<li>Present your block results at the last huddle: three minutes on your numbers, the weakest moment and one fix.</li>":"")+'</ol>'+
-    '<p class="keep">Keep your auditor code. You need it to use the app on another phone.</p><p class="disc">A record of training completion for the PICU unit audit. It is not an official certificate.</p>'+
+    '<p class="keep">Changing phones? Open the app and enter your name and the unit access code.</p><p class="disc">A record of training completion for the PICU unit audit. It is not an official certificate.</p>'+
     '<div class="cacts"><a class="btn" href="index.html">Open the audit app</a><button class="btn ghost" type="button" id="copy">Copy my result</button><span class="copied" id="copied" aria-live="polite"></span></div></div></div>';
   $("#copy").addEventListener("click",async()=>{
-    const txt=(c.name||st.name)+": completed the PICU hand hygiene audit training, auditor code "+c.code+". Mock audit "+p.score+" of "+p.total+" ("+pct+"%), "+p.date+", attempt "+p.attempt+".";
+    const txt=(c.name||st.name)+": completed the PICU hand hygiene audit training. Mock audit "+p.score+" of "+p.total+" ("+pct+"%), "+p.date+", attempt "+p.attempt+".";
     try{await navigator.clipboard.writeText(txt);$("#copied").textContent="Copied"}
     catch(e){$("#copied").textContent="";if(!$(".copybox",box)){const t=document.createElement("textarea");t.className="copybox";t.rows=3;t.readOnly=true;t.value=txt;$(".cacts",box).after(t);t.select()}}
   });

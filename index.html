@@ -55,7 +55,7 @@ main{max-width:640px;margin:0 auto;padding:16px}
 .pr .track i{display:block;height:100%;background:var(--ok);border-radius:999px}
 .pr b{white-space:nowrap}
 .field{display:grid;gap:6px;margin-top:12px}
-.field input{min-height:50px;border:2px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--surface);font-size:17px;text-transform:uppercase}
+.field input{min-height:50px;border:2px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--surface);font-size:17px}
 .err{color:var(--warntext);font-weight:700;min-height:1.4em;margin-top:8px}
 .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
 .top .shift{min-height:40px;border-radius:999px;border:0;padding:0 14px;background:var(--acc);color:var(--onacc);font-weight:700;cursor:pointer}
@@ -105,15 +105,17 @@ ol.steps{padding-left:22px;display:grid;gap:6px;margin:8px 0 0}
     <div id="home-new" hidden>
       <div class="card">
         <h1 id="h-home">Hand hygiene audit</h1>
-        <p class="muted" style="margin-top:8px">Before you can record audits, complete the training and pass the mock audit (80%). It takes about 15 minutes, and you get your auditor code at the end.</p>
+        <p class="muted" style="margin-top:8px">Before you can record audits, complete the training and pass the mock audit (80%). It takes about 15 minutes. After that, this app opens straight on "Start audit session".</p>
         <a class="btn" href="training.html" style="margin-top:16px">Start the training</a>
       </div>
       <div class="card">
         <h2>Already done the training?</h2>
-        <p class="muted small" style="margin-top:6px">Using a new phone? Enter the auditor code you got when you finished the training.</p>
+        <p class="muted small" style="margin-top:6px">Using a new phone? Enter the name you trained with and the unit access code.</p>
         <form id="restore" class="field" novalidate>
-          <label for="code"><b>Auditor code</b></label>
-          <input id="code" name="code" placeholder="HH-XXXX" autocomplete="off" inputmode="text" maxlength="7">
+          <label for="rname"><b>Your full name</b></label>
+          <input id="rname" name="rname" autocomplete="name" placeholder="As you entered it in the training">
+          <label for="runit"><b>Unit access code</b></label>
+          <input id="runit" name="runit" autocomplete="off" autocapitalize="characters" placeholder="Given at orientation">
           <button class="btn alt" type="submit">Restore my access</button>
           <p class="err" id="restore-err" aria-live="polite"></p>
         </form>
@@ -124,7 +126,7 @@ ol.steps{padding-left:22px;display:grid;gap:6px;margin:8px 0 0}
       <div class="card">
         <p class="muted small" id="hello-sub">Cleared to audit</p>
         <h1 id="hello">Hello</h1>
-        <div class="row" style="margin-top:10px"><span class="pill" id="role-pill">Resident</span><span class="pill" id="code-pill">HH-0000</span></div>
+        <div class="row" style="margin-top:10px"><span class="pill" id="role-pill">Resident</span></div>
         <a class="btn big" href="#audit" id="start-btn" style="margin-top:16px">Start audit session</a>
       </div>
       <div class="card">
@@ -185,7 +187,7 @@ ol.steps{padding-left:22px;display:grid;gap:6px;margin:8px 0 0}
     </div>
     <div class="card">
       <h2>Using a shared phone?</h2>
-      <p class="muted small" style="margin-top:6px">Remove your details when you finish. You can restore them later with your auditor code.</p>
+      <p class="muted small" style="margin-top:6px">Remove your details when you finish. You can restore them later with your name and the unit access code.</p>
       <button class="btn alt" id="signout" type="button" style="margin-top:12px">Remove my details from this phone</button>
       <p class="err" id="signout-err" aria-live="polite"></p>
     </div>
@@ -243,7 +245,6 @@ function renderHome(){
   if(!cert)return;
   $("#hello").textContent="Hello, "+firstName(cert.name);
   $("#role-pill").textContent=cert.role||"Auditor";
-  $("#code-pill").textContent=cert.code;
   $("#start-btn").textContent=sess?"Continue session ("+sess.count+" saved)":"Start audit session";
   $("#prog-title").textContent=cert.role==="Resident"?"Your audit credit this block":"Your last 28 days";
   renderProgress(localStats(),"Counted on this phone.");
@@ -260,9 +261,10 @@ function renderProgress(st,src){
   $("#prog-src").textContent=src;
 }
 $("#restore").addEventListener("submit",e=>{
-  e.preventDefault();const code=$("#code").value.trim().toUpperCase(),err=$("#restore-err");err.textContent="";
-  if(!/^HH-[A-Z0-9]{4}$/.test(code)){err.textContent="Codes look like HH-AB12.";return}
-  P.api("restore",{code}).then(r=>{
+  e.preventDefault();const name=$("#rname").value.trim(),unit=$("#runit").value.trim(),err=$("#restore-err");err.textContent="";
+  if(!name){err.textContent="Enter your full name.";return}
+  if(!unit){err.textContent="Enter the unit access code.";return}
+  P.api("restoreName",{name,unitCode:unit}).then(r=>{
     if(r&&r.ok){cert={code:r.code,name:r.name,role:r.role,certifiedAt:new Date().toISOString(),restored:true};P.set(K.cert,cert);toast("Welcome back, "+firstName(r.name));route()}
     else err.textContent=P.message(r&&r.error||"offline");
   });
@@ -359,7 +361,7 @@ function renderSummary(){
 
 /* settings */
 function renderSettings(){
-  $("#me").innerHTML=cert?'<tr><th>Name</th><td>'+esc(cert.name)+'</td></tr><tr><th>Role</th><td>'+esc(cert.role||"")+'</td></tr><tr><th>Auditor code</th><td>'+esc(cert.code)+'</td></tr><tr><th>Training completed</th><td>'+esc(new Date(cert.certifiedAt).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}))+'</td></tr>':'<tr><td>Training not completed on this phone.</td></tr>';
+  $("#me").innerHTML=cert?'<tr><th>Name</th><td>'+esc(cert.name)+'</td></tr><tr><th>Role</th><td>'+esc(cert.role||"")+'</td></tr><tr><th>Training completed</th><td>'+esc(new Date(cert.certifiedAt).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}))+'</td></tr>':'<tr><td>Training not completed on this phone.</td></tr>';
   const q=P.get(K.queue,[]);$("#q-info").textContent=q.length?q.length+" entries are waiting to send.":"Nothing waiting. Everything has been sent.";
 }
 $("#send-now").addEventListener("click",()=>trySend().then(()=>{renderSettings();const q=P.get(K.queue,[]);toast(q.length?"Still offline. Try again later.":"Everything is in the sheet.")}));

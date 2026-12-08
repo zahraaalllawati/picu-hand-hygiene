@@ -6,11 +6,11 @@ Live app (after GitHub Pages is switched on): https://zahraaalllawati.github.io/
 
 ## How it works
 
-- `training.html`: the training module and a 10-case mock audit. Pass mark 80%. Passing adds the person to the unit auditor list and gives them an auditor code.
+- `training.html`: the training module and a 10-case mock audit. Pass mark 80%. Passing adds the person to the unit auditor list. Nobody needs a personal code: their name and the unit access code are enough.
 - `index.html`: the audit app. It opens on "Start audit session" for trained auditors and records date, time, shift and auditor name automatically. Entries wait on the phone when there is no signal and send when it returns.
 - `apps-script/Code.gs`: a small Google Apps Script attached to the audit spreadsheet. It:
   - writes each entry to **Form Responses 1** in exactly the same format as the Google Form, so the Monthly Summary keeps working;
-  - keeps a **Trained auditors** tab (code, name, role, score, date);
+  - keeps a **Trained auditors** tab (name, role, score, date, and an internal app ID);
   - emails the sheet owner each time someone passes;
   - refuses entries from anyone who has not completed the training.
 - No patient information is collected. Staff are recorded by role only.
@@ -30,9 +30,10 @@ When the script code changes later: Deploy > Manage deployments > edit > Version
 
 1. Open the app link on your phone and tap **Start the training**.
 2. Enter your name, role and the unit access code you were given at orientation.
-3. Work through the module and pass the mock audit. The completion screen shows your auditor code. It is a record of training for the unit audit, not an official certificate.
+3. Work through the module and pass the mock audit. The completion screen is a record of training for the unit audit, not an official certificate.
 4. Add the app to your home screen. On iPhone: Safari > Share > Add to Home Screen. On Android: Chrome > menu > Install app.
 5. Open the app from your home screen and tap **Start audit session**.
+6. On a new phone: open the app, go to "Already done the training?", and enter your name and the unit access code.
 
 ## Settings
 
