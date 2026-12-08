@@ -32,7 +32,7 @@ const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 function setup() {
   const ss = SpreadsheetApp.getActive();
-  let a = ss.getSheetByName(AUDITORS_SHEET);
+  let a = renameOldTab_(ss);
   if (!a) {
     a = ss.insertSheet(AUDITORS_SHEET);
     a.appendRow(['Auditor code', 'Name', 'Role', 'Score', 'Out of', 'Percent', 'Completed at', 'Status', 'Device']);
@@ -95,9 +95,19 @@ function checkUnit_(b) {
   return { ok: true };
 }
 
+// Earlier versions of this script named the tab "Certified auditors". Rename it in place if found.
+function renameOldTab_(ss) {
+  let a = ss.getSheetByName(AUDITORS_SHEET);
+  if (a) return a;
+  const old = ss.getSheetByName('Certified auditors');
+  if (!old) return null;
+  old.setName(AUDITORS_SHEET);
+  if (String(old.getRange('G1').getValue()) === 'Certified at') old.getRange('G1').setValue('Completed at');
+  return old;
+}
+
 function auditorsSheet_() {
-  const ss = SpreadsheetApp.getActive();
-  const a = ss.getSheetByName(AUDITORS_SHEET);
+  const a = renameOldTab_(SpreadsheetApp.getActive());
   if (!a) throw new Error('Run setup() first.');
   return a;
 }
